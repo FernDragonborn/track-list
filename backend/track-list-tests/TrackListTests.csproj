@@ -1,0 +1,61 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPackable>false</IsPackable>
+        <IsTestProject>true</IsTestProject>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="coverlet.collector" Version="10.0.0">
+          <PrivateAssets>all</PrivateAssets>
+          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.4.0" />
+        <PackageReference Include="Moq" Version="4.20.72"/>
+        <PackageReference Include="Reqnroll" Version="3.3.4" />
+        <PackageReference Include="Reqnroll.xUnit" Version="3.3.4" />
+        <PackageReference Include="Reqnroll.Tools.MsBuild.Generation" Version="3.3.4" />
+        <PackageReference Include="xunit" Version="2.9.3"/>
+        <PackageReference Include="xunit.abstractions" Version="2.0.3"/>
+        <PackageReference Include="xunit.analyzers" Version="1.27.0">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\track-list-api\track-list-api.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Update="reqnroll.json">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
+
+    <!--
+        Shared feature files live in features/ at the repo root. They are declared as
+        ReqnrollFeatureFile so the code-behind generator consumes them directly.
+
+        Do NOT copy them to the output directory: Reqnroll's own props auto-globs
+        '**\*.feature' relative to the project directory, so copies landing under bin/ get
+        picked up as a second set of feature files and every scenario is registered twice
+        (that inflated the suite from 322 to 536 tests on incremental builds).
+    -->
+    <ItemGroup>
+        <ReqnrollFeatureFile Include="..\..\features\**\*.feature" />
+    </ItemGroup>
+
+    <!-- .env from the repo root for DotEnv.Read() in tests; optional on a fresh clone -->
+    <ItemGroup>
+        <None Include="..\..\.env" Link=".env" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\.env')" />
+    </ItemGroup>
+</Project>
